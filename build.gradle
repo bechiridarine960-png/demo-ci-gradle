@@ -1,0 +1,51 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.exemple'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.apache.commons:commons-lang3:3.14.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Compiler pour Java 17 quel que soit le JDK installé
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+application {
+    mainClass = 'com.exemple.Main'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        showStandardStreams = false
+    }
+}
+
+// Tâche personnalisée
+tasks.register('bonjour') {
+    group = 'demo'
+    description = 'Affiche un message de bienvenue'
+    doLast {
+        println "Bonjour depuis Gradle ${gradle.gradleVersion} - projet ${project.name} v${project.version}"
+    }
+}
+
+// Tâche avec dépendance
+tasks.register('rapport') {
+    group = 'demo'
+    description = 'Lance les tests puis affiche un résumé'
+    dependsOn 'test'
+    doLast { println 'Rapport prêt : build/reports/tests/test/index.html' }
+}
